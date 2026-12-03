@@ -160,6 +160,9 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
     <div class="card"><h2>Réussite par question</h2><div class="tw"><table id="tq"></table></div></div>
     <div class="card"><h2>Résultats par élève</h2><div class="tw"><table id="te"></table></div></div>
     <div class="card"><h2>Synthèse rédigée</h2><p class="muted" style="margin-top:-4px">À relire et ajuster avant de l'utiliser.</p><textarea id="synth" readonly></textarea></div>
+    <div class="card"><h2>Gérer les copies</h2><p class="muted" style="margin-top:-4px">Toutes les copies reçues pour la classe sélectionnée, y compris les doublons et les tests. Cochez celles à supprimer : la suppression est définitive.</p>
+      <div class="row" style="margin-bottom:10px"><button class="btn" id="selAll">Tout cocher</button><button class="btn" id="selNone">Tout décocher</button><button class="btn" id="delSel" style="border-color:var(--ko);color:var(--ko)">Supprimer la sélection</button><span class="msg" id="delMsg"></span></div>
+      <div class="tw"><table id="tg"></table></div></div>
   </div>
 </main>
 
@@ -317,6 +320,18 @@ function renderProf(){
   const lc=s=>s.charAt(0).toLowerCase()+s.slice(1);const ok=per.filter(x=>x.p>=70).map(x=>lc(x.lab)),mid=per.filter(x=>x.p>=50&&x.p<70).map(x=>lc(x.lab)),ko=per.filter(x=>x.p<50).map(x=>lc(x.lab));
   $("#synth").value=n?`QCM individuel « Le Match des salles » (20 questions), passé par ${n} élève${n>1?"s":""} après la simulation. Moyenne de la classe : ${f1(moy)}/20 ; ${sup10} élève${sup10>1?"s":""} sur ${n} (${Math.round(sup10/n*100)} %) obtiennent au moins 10/20.`+
    (ok.length?` Notions maîtrisées (70 % de réussite ou plus) : ${ok.join(", ")}.`:"")+(mid.length?` À consolider : ${mid.join(", ")}.`:"")+(ko.length?` À reprendre : ${ko.join(", ")}.`:""):"Aucune copie pour l'instant.";
+  renderGestion(rows);
+}
+function renderGestion(rows){
+  const seen={};
+  $("#tg").innerHTML=`<tr><th></th><th>Date</th><th>Élève</th><th>Classe</th><th class="n">Note /20</th><th>Statut</th></tr>`+
+   rows.slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).map(r=>r).reverse().map(r=>{const k=(r.eleve.trim()+"|"+r.classe.trim()).toLowerCase();const dup=seen[k];seen[k]=1;return {r,dup};}).reverse()
+   .map(({r,dup})=>`<tr><td><input type="checkbox" class="gsel" value="${esc(r.id)}" aria-label="Sélectionner"></td><td>${new Date(r.created_at).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}</td><td>${esc(r.eleve)}</td><td>${esc(r.classe)}</td><td class="n">${f1(r.score/r.total*20)}</td><td>${dup?'<span class="tag mid">Doublon (non compté)</span>':'<span class="tag ok">Comptée</span>'}</td></tr>`).join("")||`<tr><td colspan="6" class="muted">Aucune copie.</td></tr>`;
+}
+async function delRows(ids){
+  const res=await fetch(SB_URL+"/rest/v1/rpc/qcm_supprimer",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_quiz:QUIZ,p_code:CODE,p_ids:ids})});
+  if(!res.ok)throw new Error("Suppression impossible ("+res.status+").");
+  return res.json();
 }
 function fillClasses(){const cls=[...new Set(ROWS.map(r=>r.classe))].sort();const cur=$("#fClasse").value;$("#fClasse").innerHTML=`<option value="">Toutes</option>`+cls.map(c=>`<option ${c===cur?"selected":""}>${esc(c)}</option>`).join("");}
 async function profLoad(){
@@ -327,6 +342,15 @@ async function profLoad(){
 $("#load").onclick=()=>{CODE=$("#code").value.trim();profLoad();};
 $("#code").addEventListener("keydown",e=>{if(e.key==="Enter"){CODE=$("#code").value.trim();profLoad();}});
 $("#refresh").onclick=profLoad;
+$("#selAll").onclick=()=>document.querySelectorAll(".gsel").forEach(c=>c.checked=true);
+$("#selNone").onclick=()=>document.querySelectorAll(".gsel").forEach(c=>c.checked=false);
+$("#delSel").onclick=async()=>{
+  const ids=[...document.querySelectorAll(".gsel:checked")].map(c=>c.value);
+  if(!ids.length){$("#delMsg").className="msg err";$("#delMsg").textContent="Aucune copie cochée.";return;}
+  if(!confirm(`Supprimer définitivement ${ids.length} copie${ids.length>1?"s":""} ?`))return;
+  try{const n=await delRows(ids);$("#delMsg").className="msg ok";$("#delMsg").textContent=`${n} copie${n>1?"s":""} supprimée${n>1?"s":""}.`;await profLoad();}
+  catch(e){$("#delMsg").className="msg err";$("#delMsg").textContent=e.message;}
+};
 $("#fClasse").onchange=renderProf;
 $("#csv").onclick=()=>{
   const head=["eleve","classe","note_sur_20","score","total",...QS.map((q,i)=>"Q"+(i+1)),"duree_min","sorties","adapte","date"];
