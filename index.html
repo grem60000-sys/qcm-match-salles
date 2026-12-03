@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QCM Match des salles</title>
+<style>
+:root{
+  --bg:#f4f6f9; --surface:#ffffff; --ink:#1b2431; --muted:#5b6575; --line:#d6dce5;
+  --blue:#1F4E79; --blue-soft:#e8eff7; --ok:#21734a; --ok-soft:#e3f3ea; --mid:#9a6a12; --mid-soft:#fbf1dc;
+  --ko:#b23a2a; --ko-soft:#f9e4e0; --focus:#2f6db3; --radius:12px; --fs:17px; --lh:1.5;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161d; --surface:#1b212b; --ink:#e6e9ee; --muted:#9aa4b4; --line:#323b49;
+    --blue:#7fb0e0; --blue-soft:#1f2f42; --ok:#6cc895; --ok-soft:#1b3328; --mid:#e3b45c; --mid-soft:#3a2f1a;
+    --ko:#ef8b78; --ko-soft:#3d221d; --focus:#8ec0f0;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161d; --surface:#1b212b; --ink:#e6e9ee; --muted:#9aa4b4; --line:#323b49;
+  --blue:#7fb0e0; --blue-soft:#1f2f42; --ok:#6cc895; --ok-soft:#1b3328; --mid:#e3b45c; --mid-soft:#3a2f1a;
+  --ko:#ef8b78; --ko-soft:#3d221d; --focus:#8ec0f0;
+}
+body.adapte{ --fs:20px; --lh:1.8; --bg:#fbf6e9; --surface:#fffdf6; }
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:var(--fs)/var(--lh) system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body.adapte{font-family:Verdana,Arial,sans-serif;letter-spacing:.02em;word-spacing:.08em}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:820px;margin:0 auto;padding:20px 16px 60px}
+.wrap.wide{max-width:1100px}
+header.top{background:var(--blue);color:#fff}
+header.top .in{max-width:1100px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header.top b{font-size:18px;letter-spacing:.3px}
+header.top span{opacity:.85;font-size:14px}
+:root[data-theme="dark"] header.top, body:not(.x) header.top{color:#fff}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-top:18px}
+h1{font-size:1.35em;margin:0 0 8px}
+h2{font-size:1.1em;margin:0 0 10px}
+.muted{color:var(--muted)}
+label.f{display:block;font-weight:600;margin:14px 0 6px}
+input[type=text],input[type=password],select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#0e1520}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#0e1520}}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.opt:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.sp{justify-content:space-between}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:.95em}
+.check input{width:20px;height:20px;margin-top:3px}
+.progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+.progress i{display:block;height:100%;background:var(--blue);width:0;transition:width .25s}
+.qnum{font-size:.85em;color:var(--muted);font-weight:600}
+.qtext{font-size:1.12em;font-weight:650;margin:10px 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:14px 16px;border:2px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;min-height:56px}
+.opt .l{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-weight:700;font-size:.9em}
+.opt[aria-checked="true"]{border-color:var(--blue);background:var(--blue-soft)}
+.opt[aria-checked="true"] .l{background:var(--blue);border-color:var(--blue);color:#fff}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.dot{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:13px;font-weight:600}
+.dot.done{background:var(--blue-soft);border-color:var(--blue)}
+.dot.cur{outline:2px solid var(--blue)}
+.big{font-size:2.6em;font-weight:800;line-height:1.1}
+.notions{display:grid;gap:8px;margin-top:12px}
+.nt{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--bg)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;grid-column:1/-1}
+.bar i{display:block;height:100%}
+.tag{font-size:.8em;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.tag.ok{background:var(--ok-soft);color:var(--ok)} .tag.mid{background:var(--mid-soft);color:var(--mid)} .tag.ko{background:var(--ko-soft);color:var(--ko)}
+.msg{margin-top:10px;font-size:.95em}
+.msg.err{color:var(--ko)} .msg.ok{color:var(--ok)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:6px}
+.kpi{background:var(--bg);border-radius:10px;padding:12px}
+.kpi span{display:block;font-size:.8em;color:var(--muted)}
+.kpi b{font-size:1.5em}
+table{width:100%;border-collapse:collapse;font-size:.92em}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.8em;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+td.n,th.n{text-align:right;white-space:nowrap}
+.tw{overflow-x:auto}
+.hist{display:flex;align-items:flex-end;gap:6px;height:140px;margin-top:10px;padding:0 4px;border-bottom:1px solid var(--line)}
+.hist div{flex:1;background:var(--blue);border-radius:4px 4px 0 0;position:relative;min-height:2px}
+.hist div span{position:absolute;top:-20px;left:0;right:0;text-align:center;font-size:12px;color:var(--muted)}
+.hlab{display:flex;gap:6px;padding:4px 4px 0}
+.hlab span{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);font-size:.95em}
+.hidden{display:none!important}
+@media (max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><b>Le Match des salles · QCM</b><span id="hdrSub">Terminale STMG · Mercatique · thème 1</span></div></header>
+
+<!-- ===================== ÉLÈVE ===================== -->
+<main id="vStart" class="wrap">
+  <div class="card">
+    <h1>Avant de commencer</h1>
+    <p class="muted">20 questions sur les notions mobilisées pendant la simulation : segmentation, ciblage, positionnement, offre, prix et rentabilité. Une seule bonne réponse par question. Pas de limite de temps.</p>
+    <label class="f" for="nom">Prénom et nom</label>
+    <input type="text" id="nom" maxlength="60" autocomplete="name" placeholder="Ex. : Léa Martin">
+    <label class="f" for="classe">Classe</label>
+    <input type="text" id="classe" maxlength="30" value="TSTMG">
+    <label class="check"><input type="checkbox" id="adapte"> <span>Affichage adapté : texte plus grand, plus espacé, fond crème.</span></label>
+    <div class="row" style="margin-top:20px"><button class="btn primary" id="go">Commencer le QCM</button></div>
+    <div class="msg err" id="startMsg"></div>
+  </div>
+</main>
+
+<main id="vQuiz" class="wrap hidden">
+  <div class="card">
+    <div class="row sp"><span class="qnum" id="qnum"></span><span class="qnum" id="qdone"></span></div>
+    <div class="progress"><i id="prog"></i></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="opts" id="opts" role="radiogroup"></div>
+    <div class="row sp" style="margin-top:20px">
+      <button class="btn" id="prev">← Précédente</button>
+      <button class="btn primary" id="next">Suivante →</button>
+    </div>
+    <div class="dots" id="dots" aria-label="Aller à une question"></div>
+  </div>
+</main>
+
+<main id="vEnd" class="wrap hidden">
+  <div class="card">
+    <h1>Merci, votre QCM est envoyé</h1>
+    <p class="muted" id="endName"></p>
+    <div class="big" id="endScore"></div>
+    <p class="muted">La correction détaillée sera faite en classe.</p>
+    <h2 style="margin-top:18px">Votre bilan par notion</h2>
+    <div class="notions" id="endNotions"></div>
+    <div class="msg" id="sendMsg"></div>
+    <div class="row" style="margin-top:12px"><button class="btn hidden" id="retry">Réessayer l'envoi</button><button class="btn hidden" id="newStu">Ordinateur partagé : nouvel élève</button></div>
+  </div>
+</main>
+
+<!-- ===================== PROFESSEUR ===================== -->
+<main id="vProf" class="wrap wide hidden">
+  <div class="card" id="profLogin">
+    <h1>Espace professeur</h1>
+    <p class="muted">Résultats de la classe, réussite par notion et par question.</p>
+    <label class="f" for="code">Code professeur</label>
+    <input type="password" id="code" autocomplete="off">
+    <div class="row" style="margin-top:14px"><button class="btn primary" id="load">Afficher les résultats</button></div>
+    <div class="msg err" id="profMsg"></div>
+  </div>
+  <div id="profOut" class="hidden">
+    <div class="card">
+      <div class="row sp"><h1 style="margin:0">Résultats de la classe</h1>
+        <div class="row"><label class="muted" for="fClasse">Classe</label><select id="fClasse" style="width:auto"></select>
+        <button class="btn" id="refresh">Actualiser</button><button class="btn" id="csv">Exporter CSV</button></div></div>
+      <div class="kpis" id="kpis"></div>
+      <h2 style="margin-top:18px">Répartition des notes sur 20</h2>
+      <div class="hist" id="hist"></div><div class="hlab" id="hlab"></div>
+    </div>
+    <div class="card"><h2>Réussite par notion</h2><p class="muted" style="margin-top:-4px">Maîtrisé : 70 % de réussite ou plus · À consolider : de 50 à 70 % · À reprendre : moins de 50 %.</p><div class="notions" id="profNotions"></div></div>
+    <div class="card"><h2>Réussite par question</h2><div class="tw"><table id="tq"></table></div></div>
+    <div class="card"><h2>Résultats par élève</h2><div class="tw"><table id="te"></table></div></div>
+    <div class="card"><h2>Synthèse rédigée</h2><p class="muted" style="margin-top:-4px">À relire et ajuster avant de l'utiliser.</p><textarea id="synth" readonly></textarea></div>
+  </div>
+</main>
+
+<script>
+const SB_URL="https://kewhaizyafzxktcsswrj.supabase.co";
+const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtld2hhaXp5YWZ6eGt0Y3Nzd3JqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkzMzA3MDMsImV4cCI6MjA5NDkwNjcwM30.aD9KtVWQDuFviHJnftrJlQpUCmBwAYgolz7oUiIQMQc";
+const QUIZ="match-salles";
+
+const NOTIONS={
+ seg:"Segmentation et ciblage",
+ strat:"Stratégies de ciblage (masse, différencié, concentré)",
+ pos:"Positionnement",
+ offre:"Offre et marque",
+ prix:"Prix",
+ renta:"Rentabilité (CA, marge, point mort)"
+};
+// c = index de la bonne réponse dans o (l'ordre est mélangé à l'affichage)
+const QS=[
+ {id:"q1",n:"seg",t:"Dans l'étude de marché du Match des salles, les « jeunes à petit budget » et les « seniors en quête de sport-santé » sont :",o:["deux segments du marché","deux positionnements de salles","deux couples produit/marché","deux stratégies de ciblage"],c:0},
+ {id:"q2",n:"seg",t:"Segmenter un marché, c'est :",o:["le découper en groupes de consommateurs aux attentes homogènes","choisir le prix le mieux adapté à l'ensemble de la clientèle","classer les concurrents selon leur chiffre d'affaires","définir l'image que la marque veut donner à ses clients"],c:0},
+ {id:"q3",n:"seg",t:"Pour qu'un segment soit intéressant à cibler, il doit notamment être :",o:["mesurable, accessible et suffisamment rentable","le plus nombreux possible, quel que soit le budget de ses clients","déjà très bien servi par les concurrents installés","composé uniquement de clients fidèles à une salle"],c:0},
+ {id:"q4",n:"seg",t:"Le segment « passionnés de performance » compte 1 000 pratiquants, dont 280 « prêts à changer de salle ». Pour une nouvelle salle, ce chiffre de 280 représente :",o:["les clients qu'elle peut espérer attirer rapidement","les clients qu'elle est certaine d'obtenir dès l'ouverture","les pratiquants qui vont arrêter le sport cette année","le nombre de places dont elle doit disposer"],c:0},
+ {id:"q5",n:"strat",t:"Une salle qui propose la même offre à tout le monde, sans cible précise, pratique :",o:["un marketing de masse","un marketing concentré","un marketing différencié","un marketing individualisé (one-to-one)"],c:0},
+ {id:"q6",n:"strat",t:"Une salle qui ne vise que les seniors, avec une offre conçue pour eux, pratique :",o:["un marketing concentré","un marketing de masse","un marketing différencié","un marketing individualisé (one-to-one)"],c:0},
+ {id:"q7",n:"strat",t:"Après un rachat, une salle vise deux segments avec une offre adaptée à chacun. Elle pratique :",o:["un marketing différencié","un marketing concentré","un marketing de masse","une politique de prix unique"],c:0},
+ {id:"q8",n:"pos",t:"Le positionnement d'une offre, c'est :",o:["la place qu'elle veut occuper dans l'esprit de la cible, par rapport aux concurrents","l'emplacement géographique de la salle dans la ville, choisi selon les flux de passage des habitants","le rang de la salle dans le classement des chiffres d'affaires","la liste des services proposés aux clients"],c:0},
+ {id:"q9",n:"pos",t:"Sur la carte de positionnement de l'outil, les deux axes sont :",o:["le prix et le niveau d'accompagnement","le nombre de clients et la trésorerie","la taille de la salle et la communication","la satisfaction et le taux de départ des clients"],c:0},
+ {id:"q10",n:"pos",t:"Un bon positionnement doit être :",o:["simple, crédible et distinctif","complexe, pour se démarquer de tous les concurrents","identique à celui du leader, pour rassurer les clients","le moins cher du marché, quelle que soit la cible"],c:0},
+ {id:"q11",n:"pos",t:"Un groupe se place seul sur le haut de gamme et découvre qu'aucune salle ne cible les seniors. Pourquoi est-ce une opportunité ?",o:["Un segment au budget élevé et sans concurrent direct peut être très rentable","Les seniors acceptent toujours de payer plus cher que tous les autres segments","Un segment délaissé est toujours trop petit pour être rentable","Cibler les seniors permet de baisser les prix sans réduire la marge"],c:0},
+ {id:"q12",n:"offre",t:"Dans le plan d'ouverture, l'accès aux machines, aux vestiaires et aux douches constitue :",o:["l'offre principale","les offres associées","le positionnement de la salle","la gamme de la marque"],c:0},
+ {id:"q13",n:"offre",t:"Le coach dédié, le parcours santé ou l'appli de suivi sont :",o:["des offres associées qui enrichissent l'offre globale","l'offre principale de toute salle de sport","des éléments de la politique de prix de la salle","des critères de segmentation du marché"],c:0},
+ {id:"q14",n:"offre",t:"Le nom, le logo et le slogan de la salle servent surtout à :",o:["construire la marque et son image auprès de la cible","réduire les charges fixes de la salle chaque trimestre","augmenter le nombre de places disponibles","fixer le prix d'acceptabilité du segment"],c:0},
+ {id:"q15",n:"prix",t:"Une salle cible les jeunes à petit budget (budget maximum : 20 € par mois) avec un abonnement à 40 €. Que risque-t-il de se passer ?",o:["Beaucoup de jeunes ne viendront pas ou partiront : le prix dépasse leur budget","Les jeunes viendront plus nombreux, car un prix élevé est toujours perçu comme un gage de qualité","Rien, car le prix n'a pas d'effet sur ce segment","La salle sera rentable dès le premier trimestre grâce à sa marge"],c:0},
+ {id:"q16",n:"prix",t:"Le prix d'acceptabilité correspond :",o:["au prix que la majorité des clients de la cible est prête à payer","au prix minimum fixé par la loi pour ce type de service","au coût de revient augmenté d'une marge fixe","au prix pratiqué par le concurrent le moins cher"],c:0},
+ {id:"q17",n:"prix",t:"Pour fixer son prix, une salle doit tenir compte :",o:["de ses coûts, de la demande et des prix des concurrents","uniquement de ses coûts, pour être sûre de dégager une marge","uniquement des prix des concurrents, pour s'aligner sur le marché","uniquement du prix le plus bas, pour attirer un maximum de clients"],c:0},
+ {id:"q18",n:"renta",t:"Une salle compte 300 clients à 40 € par mois. Son chiffre d'affaires sur un trimestre est de :",o:["36 000 €","12 000 €","120 000 €","3 600 €"],c:0},
+ {id:"q19",n:"renta",t:"Le point mort d'une salle correspond :",o:["au nombre de clients à partir duquel elle ne perd plus d'argent","au nombre maximum de clients qu'elle peut accueillir","au moment où sa trésorerie devient nulle","au nombre de clients perdus chaque trimestre"],c:0},
+ {id:"q20",n:"renta",t:"Charges fixes : 48 000 € par trimestre. Marge par client et par trimestre : 96 €. Le point mort est de :",o:["500 clients","96 clients","960 clients","250 clients"],c:0}
+];
+const L="ABCD";
+
+/* ---------- utilitaires ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function shuffle(arr,r){const b=arr.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function sget(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function sset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function sdel(k){try{localStorage.removeItem(k)}catch(e){}}
+function show(id){["vStart","vQuiz","vEnd","vProf"].forEach(v=>$("#"+v).classList.toggle("hidden",v!==id));window.scrollTo(0,0);}
+function status(p){return p>=70?["ok","Maîtrisé"]:p>=50?["mid","À consolider"]:["ko","À reprendre"];}
+function col(p){return p>=70?"var(--ok)":p>=50?"var(--mid)":"var(--ko)";}
+
+/* ---------- élève ---------- */
+let S=null; // état de la copie
+const KEY="qcm-"+QUIZ;
+
+function buildPaper(){
+  const seed=Math.floor(Math.random()*1e9);const r=rng(seed);
+  // ordre des questions : on garde les blocs de notions mais on mélange à l'intérieur et entre blocs
+  const order=shuffle(QS.map((_,i)=>i),r);
+  const perm={};QS.forEach(q=>{perm[q.id]=shuffle([0,1,2,3],r);});
+  return {seed,order,perm,ans:{},cur:0,start:Date.now(),sorties:0};
+}
+function renderQ(){
+  const qi=S.order[S.cur],q=QS[qi],p=S.perm[q.id];
+  $("#qnum").textContent=`Question ${S.cur+1} sur ${QS.length}`;
+  const done=Object.keys(S.ans).length;$("#qdone").textContent=`${done} réponse${done>1?"s":""} sur ${QS.length}`;
+  $("#prog").style.width=(done/QS.length*100)+"%";
+  $("#qtext").textContent=q.t;
+  $("#opts").innerHTML=p.map((oi,k)=>`<button class="opt" role="radio" aria-checked="${S.ans[q.id]===oi}" data-oi="${oi}"><span class="l">${L[k]}</span><span>${esc(q.o[oi])}</span></button>`).join("");
+  $("#opts").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{S.ans[q.id]=+b.dataset.oi;sset(KEY,S);renderQ();});
+  $("#prev").disabled=S.cur===0;
+  const last=S.cur===QS.length-1;
+  $("#next").textContent=last?"Envoyer mes réponses":"Suivante →";
+  $("#dots").innerHTML=S.order.map((qj,k)=>`<button class="dot ${S.ans[QS[qj].id]!==undefined?"done":""} ${k===S.cur?"cur":""}" data-k="${k}" aria-label="Question ${k+1}">${k+1}</button>`).join("");
+  $("#dots").querySelectorAll(".dot").forEach(b=>b.onclick=()=>{S.cur=+b.dataset.k;sset(KEY,S);renderQ();});
+}
+function computeResult(){
+  const per={};Object.keys(NOTIONS).forEach(n=>per[n]={ok:0,tot:0});
+  const answers={};let score=0;
+  QS.forEach(q=>{const a=S.ans[q.id];const ok=a===q.c;if(ok)score++;per[q.n].tot++;if(ok)per[q.n].ok++;answers[q.id]={r:a===undefined?null:a,ok};});
+  return {score,answers,per};
+}
+async function send(payload){
+  const res=await fetch(SB_URL+"/rest/v1/qcm_resultats",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(payload)});
+  if(!res.ok)throw new Error("HTTP "+res.status);
+}
+async function finish(){
+  const missing=QS.length-Object.keys(S.ans).length;
+  if(missing>0&&!confirm(`Il vous reste ${missing} question${missing>1?"s":""} sans réponse. Envoyer quand même ?`))return;
+  const r=computeResult();
+  const payload={quiz:QUIZ,classe:S.classe,eleve:S.nom,score:r.score,total:QS.length,answers:r.answers,duree_s:Math.round((Date.now()-S.start)/1000),sorties:S.sorties,adapte:!!S.adapte};
+  S.payload=payload;S.sent=false;sset(KEY,S);
+  renderEnd(r);show("vEnd");await trySend();
+}
+async function trySend(){
+  $("#sendMsg").className="msg";$("#sendMsg").textContent="Envoi en cours…";$("#retry").classList.add("hidden");
+  try{await send(S.payload);S.sent=true;sset(KEY,S);$("#sendMsg").className="msg ok";$("#sendMsg").textContent="Vos réponses ont bien été enregistrées.";$("#newStu").classList.remove("hidden");}
+  catch(e){$("#sendMsg").className="msg err";$("#sendMsg").textContent="L'envoi a échoué (connexion ?). Vos réponses sont gardées sur cet appareil : réessayez.";$("#retry").classList.remove("hidden");}
+}
+function renderEnd(r){
+  r=r||computeResult();
+  $("#endName").textContent=S.nom+" · "+S.classe;
+  $("#endScore").textContent=`${r.score} / ${QS.length}`;
+  $("#endNotions").innerHTML=Object.entries(NOTIONS).map(([k,lab])=>{const v=r.per[k];const p=Math.round(v.ok/v.tot*100);const [c,t]=status(p);
+    return `<div class="nt"><span>${esc(lab)} · ${v.ok}/${v.tot}</span><span class="tag ${c}">${t}</span><div class="bar"><i style="width:${p}%;background:${col(p)}"></i></div></div>`;}).join("");
+}
+$("#go").onclick=()=>{
+  const nom=$("#nom").value.trim(),classe=$("#classe").value.trim()||"TSTMG";
+  if(nom.length<2){$("#startMsg").textContent="Indiquez votre prénom et votre nom.";return;}
+  S=buildPaper();S.nom=nom;S.classe=classe;S.adapte=$("#adapte").checked;
+  document.body.classList.toggle("adapte",S.adapte);sset(KEY,S);show("vQuiz");renderQ();
+};
+$("#prev").onclick=()=>{if(S.cur>0){S.cur--;sset(KEY,S);renderQ();}};
+$("#next").onclick=()=>{if(S.cur<QS.length-1){S.cur++;sset(KEY,S);renderQ();}else finish();};
+$("#retry").onclick=trySend;
+$("#newStu").onclick=()=>{if(!S||!S.sent)return;if(!confirm("Effacer cet écran pour laisser la place à un autre élève ?"))return;sdel(KEY);S=null;document.body.classList.remove("adapte");$("#nom").value="";show("vStart");};
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&S&&!S.payload){S.sorties++;sset(KEY,S);}});
+
+/* ---------- professeur ---------- */
+let ROWS=[],CODE="";
+async function loadRows(){
+  const res=await fetch(SB_URL+"/rest/v1/rpc/qcm_resultats_prof",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_quiz:QUIZ,p_code:CODE})});
+  if(!res.ok)throw new Error(res.status===400||res.status===401||res.status===403?"Code invalide.":"Erreur de chargement ("+res.status+").");
+  return res.json();
+}
+function median(a){if(!a.length)return 0;const b=a.slice().sort((x,y)=>x-y);const m=Math.floor(b.length/2);return b.length%2?b[m]:(b[m-1]+b[m])/2;}
+const f1=x=>x.toLocaleString("fr-FR",{minimumFractionDigits:1,maximumFractionDigits:1});
+function renderProf(){
+  const cl=$("#fClasse").value;const rows=ROWS.filter(r=>!cl||r.classe===cl);
+  // dédoublonnage : on garde la première copie envoyée par chaque élève
+  const byName={};rows.forEach(r=>{const k=(r.eleve.trim()+"|"+r.classe.trim()).toLowerCase();if(!byName[k])byName[k]=r;});const R=Object.values(byName);
+  const n=R.length;const notes=R.map(r=>r.score/r.total*20);
+  const moy=n?notes.reduce((a,b)=>a+b,0)/n:0;const sup10=notes.filter(x=>x>=10).length;
+  $("#kpis").innerHTML=[["Copies",n],["Moyenne",n?f1(moy)+" / 20":"—"],["Médiane",n?f1(median(notes))+" / 20":"—"],["Notes ≥ 10",n?`${sup10} (${Math.round(sup10/n*100)} %)`:"—"]].map(([a,b])=>`<div class="kpi"><span>${a}</span><b>${b}</b></div>`).join("");
+  const bins=[0,0,0,0,0];notes.forEach(x=>{bins[Math.min(4,Math.floor(x/4))]++;});const mx=Math.max(1,...bins);
+  $("#hist").innerHTML=bins.map(b=>`<div style="height:${b/mx*100}%"><span>${b}</span></div>`).join("");
+  $("#hlab").innerHTML=["0-4","4-8","8-12","12-16","16-20"].map(s=>`<span>${s}</span>`).join("");
+  // par question
+  const qs=QS.map(q=>{const ok=R.filter(r=>r.answers&&r.answers[q.id]&&r.answers[q.id].ok).length;
+    const dist=[0,0,0,0];R.forEach(r=>{const a=r.answers&&r.answers[q.id];if(a&&a.r!==null&&a.r!==undefined)dist[a.r]++;});
+    let wrong=-1,wv=0;dist.forEach((v,i)=>{if(i!==q.c&&v>wv){wv=v;wrong=i;}});
+    return {q,ok,p:n?Math.round(ok/n*100):0,wrong,wv};});
+  $("#tq").innerHTML=`<tr><th>Question</th><th>Notion</th><th>Bonne réponse</th><th>Erreur la plus fréquente</th><th class="n">Réussite</th></tr>`+qs.map((x,i)=>{const [c,t]=status(x.p);
+    return `<tr><td><b>${i+1}.</b> ${esc(x.q.t)}</td><td>${esc(NOTIONS[x.q.n])}</td><td>${esc(x.q.o[x.q.c])}</td><td>${x.wrong>=0?esc(x.q.o[x.wrong])+` <span class="muted">(${x.wv})</span>`:"—"}</td><td class="n"><span class="tag ${c}">${x.p} %</span></td></tr>`;}).join("");
+  // par notion
+  const per=Object.entries(NOTIONS).map(([k,lab])=>{const items=qs.filter(x=>x.q.n===k);const p=items.length&&n?Math.round(items.reduce((a,x)=>a+x.ok,0)/(items.length*n)*100):0;return {k,lab,p};});
+  $("#profNotions").innerHTML=per.map(x=>{const [c,t]=status(x.p);return `<div class="nt"><span>${esc(x.lab)} · ${x.p} %</span><span class="tag ${c}">${t}</span><div class="bar"><i style="width:${x.p}%;background:${col(x.p)}"></i></div></div>`;}).join("");
+  // par élève
+  $("#te").innerHTML=`<tr><th>Élève</th><th>Classe</th><th class="n">Note /20</th>${Object.values(NOTIONS).map(l=>`<th class="n">${esc(l.split(" (")[0])}</th>`).join("")}<th class="n">Durée</th><th class="n">Sorties d'onglet</th></tr>`+
+   R.slice().sort((a,b)=>a.eleve.localeCompare(b.eleve,"fr")).map(r=>{const cells=Object.keys(NOTIONS).map(k=>{const items=QS.filter(q=>q.n===k);const ok=items.filter(q=>r.answers&&r.answers[q.id]&&r.answers[q.id].ok).length;return `<td class="n">${ok}/${items.length}</td>`;}).join("");
+    return `<tr><td>${esc(r.eleve)}${r.adapte?' <span class="muted">(adapté)</span>':""}</td><td>${esc(r.classe)}</td><td class="n"><b>${f1(r.score/r.total*20)}</b></td>${cells}<td class="n">${r.duree_s?Math.round(r.duree_s/60)+" min":"—"}</td><td class="n">${r.sorties||0}</td></tr>`;}).join("");
+  // synthèse
+  const lc=s=>s.charAt(0).toLowerCase()+s.slice(1);const ok=per.filter(x=>x.p>=70).map(x=>lc(x.lab)),mid=per.filter(x=>x.p>=50&&x.p<70).map(x=>lc(x.lab)),ko=per.filter(x=>x.p<50).map(x=>lc(x.lab));
+  $("#synth").value=n?`QCM individuel « Le Match des salles » (20 questions), passé par ${n} élève${n>1?"s":""} après la simulation. Moyenne de la classe : ${f1(moy)}/20 ; ${sup10} élève${sup10>1?"s":""} sur ${n} (${Math.round(sup10/n*100)} %) obtiennent au moins 10/20.`+
+   (ok.length?` Notions maîtrisées (70 % de réussite ou plus) : ${ok.join(", ")}.`:"")+(mid.length?` À consolider : ${mid.join(", ")}.`:"")+(ko.length?` À reprendre : ${ko.join(", ")}.`:""):"Aucune copie pour l'instant.";
+}
+function fillClasses(){const cls=[...new Set(ROWS.map(r=>r.classe))].sort();const cur=$("#fClasse").value;$("#fClasse").innerHTML=`<option value="">Toutes</option>`+cls.map(c=>`<option ${c===cur?"selected":""}>${esc(c)}</option>`).join("");}
+async function profLoad(){
+  $("#profMsg").textContent="";
+  try{ROWS=await loadRows();$("#profLogin").classList.add("hidden");$("#profOut").classList.remove("hidden");fillClasses();renderProf();}
+  catch(e){$("#profMsg").textContent=e.message||"Erreur.";}
+}
+$("#load").onclick=()=>{CODE=$("#code").value.trim();profLoad();};
+$("#code").addEventListener("keydown",e=>{if(e.key==="Enter"){CODE=$("#code").value.trim();profLoad();}});
+$("#refresh").onclick=profLoad;
+$("#fClasse").onchange=renderProf;
+$("#csv").onclick=()=>{
+  const head=["eleve","classe","note_sur_20","score","total",...QS.map((q,i)=>"Q"+(i+1)),"duree_min","sorties","adapte","date"];
+  const lines=[head.join(";")].concat(ROWS.map(r=>[r.eleve,r.classe,f1(r.score/r.total*20),r.score,r.total,...QS.map(q=>r.answers&&r.answers[q.id]&&r.answers[q.id].ok?1:0),r.duree_s?Math.round(r.duree_s/60):"",r.sorties||0,r.adapte?"oui":"non",new Date(r.created_at).toLocaleString("fr-FR")].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";")));
+  const b=new Blob(["﻿"+lines.join("\n")],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="qcm-match-des-salles.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);
+};
+
+/* ---------- démarrage ---------- */
+if(new URLSearchParams(location.search).has("prof")){$("#hdrSub").textContent="Espace professeur";show("vProf");}
+else{
+  const saved=sget(KEY);
+  if(saved&&saved.payload){S=saved;document.body.classList.toggle("adapte",!!S.adapte);renderEnd();show("vEnd");
+    if(S.sent){$("#sendMsg").className="msg ok";$("#sendMsg").textContent="Vos réponses ont bien été enregistrées.";$("#newStu").classList.remove("hidden");}else trySend();}
+  else if(saved&&saved.order){S=saved;document.body.classList.toggle("adapte",!!S.adapte);show("vQuiz");renderQ();}
+}
+</script>
+</body>
+</html>
